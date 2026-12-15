@@ -12,13 +12,12 @@ Use the returned status, actions, polling guidance, error, and links to choose t
 | Observed condition | Action |
 |---|---|
 | Build still running | Follow events or check status according to returned polling guidance. |
-| Actual outstanding question | Read the full question, answer from established requirements/evidence, and ask the user only for a decision you cannot infer. Submit `agent-data parse respond PARSE_JOB_ID --interrupt-id INTERRUPT_ID --answer "ANSWER"`. |
-| Blocked with eligible checkpoint | Inspect the blocker and server-advertised retry/resume eligibility. Resolve the prerequisite or establish why continuation can progress, then run `agent-data parse resume PARSE_JOB_ID` while the build is still needed for the task. |
-| Failed, cancelled, or ineligible to resume | Retain the error and status. Report the blocker; do not repeatedly resume without changed prerequisites. |
+| Status offers resume | Resolve the blocker first. If the build is still needed, run `agent-data parse resume PARSE_JOB_ID` and follow the returned `parse_job_id`. |
+| Stopped without an eligible continuation | Retain the error and status. Report the blocker and any prerequisite for further progress. |
 | Public API reported ready/live | Read current docs and call the returned public API to verify publication and task fit. |
 
-`respond` requires an actual interrupt ID. `resume` continues a blocked build from its checkpoint; it is not a general retry for every failed build. Do not resume an old build to overwrite a newer API.
+An eligible closed failure can produce a linked successor. Keep both IDs and follow its status. Save the continuation key printed on stderr. If the response is lost, check status for a successor first. To reconcile the same continuation, use `agent-data parse resume PARSE_JOB_ID --idempotency-key SAVED_KEY` with the original ID and key.
 
 After an ambiguous start or revision response, inspect saved output and `agent-data parse list --help`, then use `parse list` and candidate job statuses to recover the build. Match source, task, and submission time. If identity remains ambiguous, report that uncertainty before launching another build.
 
-Each new `parse` invocation generates a fresh idempotency key. Its internal transport retry reuses that invocation's key; rerunning the shell command does not. A dry-run's printed key is not automatically reused by the next invocation. Saved public extension requests have a different recovery mechanism: retain and reuse their complete payload and `requestId` as described in [agent-data-extend](../../agent-data-extend/SKILL.md).
+Each `parse URL` invocation generates a fresh idempotency key. The CLI reuses it for its own transport retry. Running the command again generates a different key, even after a preview. For a saved public extension request, retain and reuse the complete payload and `requestId` as described in [agent-data-extend](../../agent-data-extend/SKILL.md).

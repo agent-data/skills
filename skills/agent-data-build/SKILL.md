@@ -21,7 +21,7 @@ If the user has not selected a website, identify a source for the requested data
 
 ## 2. Describe the API
 
-Save the request in `api-task.md`. Include:
+The website URL is enough to start. To give the builder context, save a brief in `api-task.md` that covers these points.
 
 - **Goal and source:** the website and what the user wants to accomplish with its data.
 - **Required behavior:** what callers need to find, compare, inspect, or track, and the information they need to do it.
@@ -33,21 +33,21 @@ Use the [API brief examples](references/api-brief.md) for builds and extensions.
 
 ## 3. Submit and follow the build
 
-Set `SOURCE_URL` to the website's complete URL:
+Set `SOURCE_URL` to the complete website URL. Preview the request with your brief.
 
 ```bash
-agent-data parse "$SOURCE_URL" --task "$(cat api-task.md)" --allow-interrupts required
+agent-data parse "$SOURCE_URL" --task "$(cat api-task.md)" --dry-run
 ```
 
-`--allow-interrupts required` enables clarification questions. For unattended execution, use `--allow-interrupts disabled`. Add `--dry-run` to preview without starting the build.
+For a URL alone, preview with `agent-data parse "$SOURCE_URL" --dry-run`. Remove `--dry-run` from the chosen command to submit. Include any important requirements up front.
 
-Building is free. When the user's task requires a new API, start the build without a separate approval step.
+Building is free within the daily build allowance. When the user's task requires a new API, start the build without a separate approval step.
 
-Save the submission response and returned build ID. If `parse` returns an existing API, inspect its docs and use or extend it. Follow [build status and recovery](references/build-lifecycle.md) until the API is published or a blocker requires attention.
+Save the submission response and returned build ID. If `parse` returns an existing API, inspect its docs to check task support before using or extending it. Follow [build status and recovery](references/build-lifecycle.md) until the API is published or a blocker requires attention.
 
 ## 4. Validate and use the API
 
-Fetch `agent-data docs LISTING_ID` using the published listing ID. Run the brief's example workflows with real inputs and the documented calls.
+Fetch `agent-data docs LISTING_ID` using the published listing ID. Run the requested workflows with real inputs and the documented calls.
 
 Check that the returned data supports the intended task and matches the published contract. Exercise requested filtering, sorting, and pagination. For workflows that move from search results to details, follow a returned item through that flow and confirm its identity.
 

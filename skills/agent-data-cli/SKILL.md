@@ -30,7 +30,7 @@ Use Node.js 22.20.0 or later. If the CLI is missing, use the project's installat
 npx --yes agent-data@latest --help
 ```
 
-Sign in with `agent-data auth login` when credentials are missing. Open the returned URL and approve its code; the CLI saves the sign-in and renews access automatically. `--no-wait` returns the pending login immediately; use the returned login ID with `agent-data auth login --resume LOGIN_ID` after approval.
+For sign-in alone, run `agent-data auth login`. For full setup, use `init` below. If approval is pending, give the user the printed URL, code and expiry, then pause. After approval, run the exact continuation in the original environment. Preserve the launcher, version and profile. A pending result can exit successfully before access works.
 
 Credentials resolve from `--api-key`, then `AGENT_DATA_API_KEY`, then selected browser sign-in, then the legacy key in `~/.agent-data/config.json`. API keys remain available through [account settings](https://agent-data.motie.dev/settings/account). A failed selected sign-in does not fall back to a stored key; inspect `agent-data auth status` and sign in again when required.
 
@@ -38,15 +38,17 @@ The service URL resolves from `--base-url`, then `AGENT_DATA_BASE_URL`, then the
 
 ## Install and update
 
-In CLI 0.13.0 and later, `init` signs in, installs the CLI globally, and uses Vercel's skills installer to install the five skills from [agent-data/skills](https://github.com/agent-data/skills). Select the actual host:
+CLI 0.13.0 and later can set up sign-in, the global CLI and five skills from [agent-data/skills](https://github.com/agent-data/skills). For Codex at a terminal, run the following command.
 
 ```bash
 npx --yes agent-data@latest init --codex
 ```
 
-Targets are `--codex`, `--claude-code`, `--open-claw`, `--hermes`, and `--nano-claw`. Multiple target flags install for those agents. The first four use global skill scope. NanoClaw uses project scope at `--nano-claw-path <repo>` with the Claude Code skill layout. `--yes` skips setup confirmations but still requires browser approval when signing in.
+Check `agent-data init --help` for supported targets. `--codex`, `--claude-code`, `--open-claw` and `--hermes` select user installations. Combine flags for multiple targets. `--nano-claw --nano-claw-path <repo>` uses the project's Claude Code layout. The first `--yes` above allows the npm download. Append `--yes` to `init` only with installation consent. Browser approval is separate.
 
-For an earlier CLI release, or to install skills without running CLI setup:
+On releases with `init --resume`, use the setup continuation the CLI prints. CLI 0.16.0 can resume only a standalone login. For a remote session on that version, run `agent-data auth login --no-wait`, pause for approval, then use `agent-data auth login --resume LOGIN_ID` with the returned ID. Once verified, run `agent-data init --codex --yes` separately with installation consent. Keep the same versioned npm launcher throughout if the CLI is temporary.
+
+To install skills independently, including on a CLI older than 0.13.0, use Vercel directly.
 
 ```bash
 npx skills add agent-data/skills --global --agent codex
@@ -54,21 +56,25 @@ npx skills add agent-data/skills --global --agent codex
 
 Select all five skills so their cross-references resolve. Omit `--global` for a project installation; run it from that project. Use Vercel's agent names `openclaw` and `hermes-agent` for direct installation to OpenClaw and Hermes.
 
-Update the CLI through its npm installation method. Refresh skills separately through Vercel's standard commands:
+For a CLI release that selects a tested skills commit, setup and retries use that revision for all five skills. A correction becomes the setup default when a new CLI release selects it. Upgrading the CLI alone leaves installed files in place. A generic Vercel update can stay on the previous revision.
+
+If `agent-data --help` lists `skills`, check `agent-data skills update --help`. On releases that support it, preview with `agent-data skills update --codex --dry-run` for Codex or substitute your target. Review edits and shared destinations. Remove `--dry-run` only after approval.
+
+For independent installations that track this repository's default branch, refresh global skills through Vercel.
 
 ```bash
 npx skills update agent-data-cli agent-data-search agent-data-build agent-data-extend agent-data-monitor --global
 ```
 
-This refreshes the five global skills from their tracked source. Upgrading the CLI alone does not update skills. In Vercel skills 1.7.4, `check` is an alias for `update` and can change installed files.
+CLI 0.16.0 installs from the default branch. In Vercel skills 1.7.4, `check` is an alias for `update` and can change installed files.
 
-For project skills, repeat `skills add` from that project with the original explicit agent target. For NanoClaw:
+For an independent project install, repeat `skills add` from that project with the original explicit agent target. For example, in the NanoClaw checkout, after approving replacement, run the following command.
 
 ```bash
 npx skills add agent-data/skills --agent claude-code --skill agent-data-cli agent-data-search agent-data-build agent-data-extend agent-data-monitor --yes
 ```
 
-Restart the coding agent after installation or refresh so it reloads the instructions.
+After setup exits, run `agent-data --version` and `agent-data auth status` in the agent's normal shell. Compare the active version to the installed release. Restart the agent and check that all five skills appear in the active profile.
 
 For an old standalone `agent-data` skill, inspect its installation with `npx skills list --global`, remove that skill with `npx skills remove agent-data --global --agent codex`, then install `agent-data/skills`. Substitute the actual agent and scope. Older copied files do not gain update tracking automatically. If the legacy copy is outside the installer's recognized directories, remove that specific copy through its original installation method.
 

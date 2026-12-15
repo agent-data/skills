@@ -52,7 +52,7 @@ Search combines direct matching with semantic retrieval:
 
 Each successful group includes `status`, `total`, and `pagination` with `offset`, `limit`, `count`, and `has_more`. The overall `status: "incomplete"` means direct results were retrieved but related retrieval failed. Use the retained direct results and inspect the related-search error; do not report “no API exists” from an incomplete search.
 
-In a production check, `arxiv.org` returned the arXiv API under `direct`; `research papers` returned it first under `related`, with no direct matches. Related results also included APIs that were not paper databases: inspect the candidates rather than treating every returned listing as suitable.
+On December 15, 2026, both `arxiv.org` and `research papers` returned the arXiv API under `direct`. An earlier search for `research papers` found it under `related`. Rankings and groups can change. Inspect the current candidates and confirm the selected listing's routes.
 
 ## 3. Select candidates, refine, or continue
 
